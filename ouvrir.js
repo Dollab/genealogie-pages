@@ -84,7 +84,7 @@
   function saveFile(url,name){
     const a=document.createElement('a');a.href=url;a.download=name;a.click();
   }
-  const dossiers=/^Medias\/Registres\/[^/]+\/index\.html$/;
+  const dossiers=/^Medias\/Registres\/[^/]+\/(?:suite\/)?index\.html$/;
   function library(){
     const dlg=document.createElement('dialog');
     dlg.id='files-dialog';dlg.setAttribute('aria-label','Fichiers des archives');
@@ -93,9 +93,9 @@
     const summary=names.filter(name=>dossiers.test(name));
     const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
     const stack=[];
-    let query='',url='',seq=0,frame=null;
+    let query='',url='',seq=0,frame=null,figures=[];
     function release(){
-      seq++;frame=null;
+      seq++;frame=null;figures=[];
       if(url){URL.revokeObjectURL(url);url=''}
     }
     function bar(title,back=false){
@@ -113,7 +113,7 @@
       body.innerHTML='<div class="vault-buttons"></div><input type="search" placeholder="Nom, dossier, cote, extension…" aria-label="Rechercher un fichier"><small></small><div class="vault-rows"></div>';
       for(const name of summary){
         const b=document.createElement('button');b.className='btn light';
-        b.textContent=name.split('/').at(-2).split('-')[0];b.onclick=()=>view(name);
+        b.textContent=name.endsWith('/suite/index.html')?'Suite des registres':name.split('/').at(-2).split('-')[0];b.onclick=()=>view(name);
         body.querySelector('.vault-buttons').append(b);
       }
       const input=body.querySelector('input'),rows=body.querySelector('.vault-rows');
@@ -133,8 +133,11 @@
       input.oninput=()=>display();display();input.focus();
     }
     function review(page,path){
-      // Seuls les deux index locaux sont interactifs, dans un cadre sans accès à la fenêtre principale.
-      const doc=new DOMParser().parseFromString(page,'text/html');
+      // Seuls les index locaux sont interactifs, dans un cadre sans accès à la fenêtre principale.
+      const doc=new DOMParser().parseFromString(page.replaceAll('<img src="','<img data-figure="'),'text/html');
+      for(const img of doc.querySelectorAll('img[data-figure]')){
+        img.dataset.figure=figures.push(canonical(img.dataset.figure,path))-1;
+      }
       const code=doc.querySelector('script')?.textContent||'';
       doc.querySelectorAll('script,base,iframe,object,embed,form,meta[http-equiv]').forEach(n=>n.remove());
       for(const a of [...doc.links]){
@@ -144,11 +147,24 @@
         a.setAttribute('href','#');
         try{a.dataset.link=canonical(raw,path)}catch{a.removeAttribute('href')}
       }
-      const bridge=`document.addEventListener('click',e=>{const a=e.target.closest('a[data-link]');if(!a)return;e.preventDefault();e.stopImmediatePropagation();parent.postMessage({open:a.dataset.link},'*')},true);`;
+      const bridge=`document.addEventListener('click',e=>{const a=e.target.closest('a[data-link]');if(!a)return;e.preventDefault();e.stopImmediatePropagation();parent.postMessage({open:a.dataset.link},'*')},true);
+const images=[...document.querySelectorAll('img[data-figure]')];
+const observer=new IntersectionObserver(events=>{
+  for(const entry of events)if(entry.isIntersecting){
+    observer.unobserve(entry.target);
+    parent.postMessage({figure:Number(entry.target.dataset.figure)},'*');
+  }
+},{rootMargin:'200px'});
+images.forEach(img=>observer.observe(img));
+window.addEventListener('message',e=>{
+  if(e.source!==parent||!(e.data?.image instanceof Blob))return;
+  const img=images[e.data.figure];
+  if(img)img.src=URL.createObjectURL(e.data.image);
+});`;
       const script=doc.createElement('script');
       script.textContent=bridge+code;
       doc.body.append(script);
-      return '<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">'+doc.documentElement.outerHTML;
+      return '<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src blob:; form-action \'none\'; base-uri \'none\'">'+doc.documentElement.outerHTML;
     }
     async function view(path,push=true){
       if(!Object.hasOwn(catalogue,path))return;
@@ -184,8 +200,19 @@
         }else body.textContent='Téléchargez cette pièce pour la consulter dans son application d’origine.';
       }catch{if(seq===ticket)body.textContent='Cette pièce est indisponible ou son contrôle d’intégrité a échoué.'}
     }
-    window.addEventListener('message',ev=>{
-      if(!frame||ev.source!==frame.contentWindow||typeof ev.data?.open!=='string')return;
+    window.addEventListener('message',async ev=>{
+      if(!frame||ev.source!==frame.contentWindow)return;
+      const figure=ev.data?.figure;
+      if(Number.isInteger(figure)&&figure>=0&&figure<figures.length){
+        const path=figures[figure];
+        if(!Object.hasOwn(catalogue,path)||mime(path)!=='image/jpeg')return;
+        try{
+          const image=new Blob([await file(path)],{type:'image/jpeg'});
+          if(frame?.contentWindow===ev.source)ev.source.postMessage({figure,image},'*');
+        }catch{/* Le lien permet de relancer directement la lecture de la pièce. */}
+        return;
+      }
+      if(typeof ev.data?.open!=='string')return;
       if(ev.data.open.startsWith('Explorateur/'))dlg.close();
       else view(ev.data.open);
     });
