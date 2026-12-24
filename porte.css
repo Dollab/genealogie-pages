@@ -1,0 +1,52 @@
+body.locked{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at 68% 0%,#d1e5d7,transparent 58%),radial-gradient(ellipse at 10% 110%,#c7ddd5,transparent 56%),#f4f1e7;color:#193e35;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.gate,.gate *{box-sizing:border-box}
+.gate{width:min(440px,100% - 32px);border:1px solid #fff;background:#fffefa;box-shadow:0 2px 6px #18352d08,0 18px 56px #18352d17;border-radius:26px;margin:22px 0;padding:clamp(24px,6vw,46px);text-align:center}
+.gate .seal{color:#185645}
+.gate .overline{font-size:11px;font-weight:600;letter-spacing:.21em;text-transform:uppercase;margin-top:18px;color:#62776d}
+.gate h1{font:400 clamp(31px,7vw,39px)/1.12 Georgia,serif;letter-spacing:-.043em;margin:8px 0 31px}
+.gate form{text-align:left}
+.gate label{font-size:14px;font-weight:550}
+.gate .password{background:#f8f8f4;border:1px solid #cbdbd0;display:flex;align-items:center;margin:8px 0 16px;border-radius:11px}
+.gate .password:focus-within{outline:2px solid #206659;outline-offset:1px}
+.gate input{background:transparent;font:inherit;font-size:16px;flex:1;min-width:0;padding:13px;border:0;outline:none}
+.gate button{cursor:pointer;background:transparent;color:#175949;font:600 13px -apple-system,sans-serif;border:none;padding:12px}
+.gate .enter{display:flex;justify-content:space-between;align-items:center;background:#165747;color:white;border-radius:11px;width:100%;padding:14px 18px;font-size:15px}
+.gate .enter:hover{background:#216955}
+.gate .enter span{font-size:20px;line-height:1}
+.gate .enter:disabled{opacity:.7;cursor:progress}
+.gate p{font-size:13px;line-height:1.55;color:#5a7066;margin:24px auto 0}
+.gate #status:not(:empty){margin-top:14px;font-size:14px;color:#914519}
+.gate #status.busy{color:#1b5649}
+.vault-tools,.vault-bar,.vault-row,.vault-buttons{display:flex;align-items:center;gap:12px}
+.vault-tools{white-space:nowrap;gap:8px}
+.vault-tools button{border:1px solid #c8d6ce;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:550}
+.graph-mode .vault-tools,.atlas-mode .vault-tools{display:none}
+#files-dialog{width:min(1020px,96vw);padding:0}
+.vault-bar{position:sticky;top:0;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--paper);z-index:1}
+.vault-bar h2{flex:1;font-size:22px;overflow-wrap:anywhere}
+.vault-bar button{flex:none}
+.vault-bar .back-files{font-size:21px;padding:4px 8px}
+.vault-body{padding:16px 21px;overflow-wrap:anywhere}
+.vault-body input{width:100%;font-size:16px;margin:16px 0}
+.vault-buttons{flex-wrap:wrap}
+.vault-row{display:block;width:100%;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.vault-row small{display:block;font-size:12px}
+.vault-body img{display:block;width:100%;height:auto;cursor:zoom-in}
+.vault-body img.actual{width:auto;max-width:none;cursor:zoom-out}
+.vault-body pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 ui-monospace,monospace}
+.vault-body iframe{border:0;width:100%;height:70dvh}
+.vault-body:has(img){overflow:auto}
+.vault-tools .lock-button{color:var(--pine)}
+@media(max-width:900px){
+ .vault-tools button{font-size:12px;padding:7px 8px}
+ .vault-tools{gap:4px}
+ .vault-bar h2{font-size:18px}
+ .vault-bar{padding:10px;gap:6px;flex-wrap:wrap}
+}
+@media(max-width:520px){
+ .vault-tools .lock-button{padding:6px}
+ .vault-tools .lock-button span{display:none}
+ .vault-tools .lock-button:after{content:"Fermer"}
+ .vault-tools button{padding:6px}
+ .vault-body{padding:12px}
+}
