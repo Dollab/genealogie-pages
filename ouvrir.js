@@ -122,7 +122,7 @@
         query=input.value;
         const terms=normalize(query).trim().split(/\s+/);
         const matches=names.filter(n=>terms.every(t=>normalize(n).includes(t)));
-        body.querySelector('small').textContent=matches.length+' fichier(s) · Les PNG de travail de l’album et des découpes sont disponibles en WebP. Les originaux sont dans Medias/Originaux.';
+        body.querySelector('small').textContent=matches.length+' fichier(s) · Les pages de travail de l’album, les découpes et les feuillets de repérage sont en WebP. Le dépôt privé conserve les fichiers d’origine.';
         rows.innerHTML=matches.slice(0,limit).map(n=>`<button class="vault-row"><b>${escape(filename(n))}</b><small>${escape(n.slice(0,n.lastIndexOf('/')+1))}</small></button>`).join('');
         rows.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>view(matches[i]));
         if(matches.length>limit){
