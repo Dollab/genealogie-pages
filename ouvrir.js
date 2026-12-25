@@ -23,9 +23,9 @@
     return open(blob,item.id,item.gz);
   }
   const source=async name=>text.decode(await file('Explorateur/'+name));
-  const types={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',tif:'image/tiff',pdf:'application/pdf',heic:'image/heic'};
+  const types={webp:'image/webp',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',tif:'image/tiff',pdf:'application/pdf',heic:'image/heic'};
   const ext=path=>path.split('.').pop().toLowerCase();
-  const filename=path=>path.split('/').pop().replace(/\.png$/i,catalogue[path].webp?'.webp':'.png');
+  const filename=path=>catalogue[path].webp?path.split('/').pop().replace(/\.(png|jpg)$/i,'.webp'):path.split('/').pop();
   const mime=path=>catalogue[path].webp?'image/webp':types[ext(path)]||'application/octet-stream';
   const blobUrl=(bytes,type)=>URL.createObjectURL(new Blob([bytes],{type}));
   const asUrl=async path=>blobUrl(await file(path),mime(path));
@@ -166,7 +166,7 @@ window.addEventListener('message',e=>{
       doc.body.append(script);
       return '<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src blob:; form-action \'none\'; base-uri \'none\'">'+doc.documentElement.outerHTML;
     }
-    async function view(path,push=true){
+    async function view(path,push=true,fragment=''){
       if(!Object.hasOwn(catalogue,path))return;
       if(push)stack.push(path);
       const body=bar(filename(path),true),ticket=seq;
@@ -185,7 +185,7 @@ window.addEventListener('message',e=>{
           img.onclick=()=>img.classList.toggle('actual');body.append(img);
         }else if(type==='application/pdf'||ext(path)==='html'){
           frame=document.createElement('iframe');frame.title=filename(path);
-          if(type==='application/pdf')frame.src=url;
+          if(type==='application/pdf')frame.src=url+fragment;
           else{
             const active=dossiers.test(path);
             frame.setAttribute('sandbox',active?'allow-scripts':'');
@@ -230,7 +230,7 @@ window.addEventListener('message',e=>{
       if(raw==='index.html'){navigate(0);return}
       const path=canonical(raw);
       if(!Object.hasOwn(catalogue,path))return;
-      if(!a.hasAttribute('download'))return view(path);
+      if(!a.hasAttribute('download'))return view(path,true,raw.match(/#page=[1-9]\d*$/)?.[0]||'');
       try{
         const url=await asUrl(path);saveFile(url,filename(path));
         setTimeout(()=>URL.revokeObjectURL(url),30000);
